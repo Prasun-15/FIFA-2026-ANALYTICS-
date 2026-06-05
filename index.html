@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026 Analytics Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&family=Inter:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+        }
+        .tech-font {
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .neon-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .neon-border-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        .neon-border-green {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col opacity-0 transition-opacity duration-500" onload="document.body.classList.remove('opacity-0')">
+
+    <!-- FOOTBALL THEMED LOADING ANIMATION (Simulated for 1s) -->
+    <div id="loader" class="fixed inset-0 bg-[#0b0f19] z-50 flex flex-col items-center justify-content-center transition-all duration-500">
+        <div class="relative w-24 h-24 mb-4">
+            <!-- Outer Pitch Radar Ring -->
+            <div class="absolute inset-0 border-4 border-dashed border-blue-500 rounded-full animate-spin [animation-duration:6s]"></div>
+            <!-- Inner Glowing Spinning Ball -->
+            <div class="absolute inset-3 border-4 border-green-400 border-t-transparent rounded-full animate-spin"></div>
+            <!-- Center Iconic Logo Marker -->
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i class="fa-solid fa-futbol text-3xl text-green-400 animate-pulse"></i>
+            </div>
+        </div>
+        <h2 class="neon-font text-green-400 tracking-widest text-sm uppercase">Initializing Hub Analytics...</h2>
+    </div>
+
+    <!-- LOGO HEADER & NAVIGATION -->
+    <header class="bg-[#0f172a] border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md bg-opacity-95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo Design -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showPage('home')">
+                <div class="relative w-10 h-10 bg-gradient-to-tr from-blue-600 to-green-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-chart-columns text-white text-lg"></i>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 border-2 border-[#0f172a] rounded-full animate-ping"></div>
+                </div>
+                <div>
+                    <h1 class="neon-font font-bold text-xl tracking-wider text-white flex items-center">
+                        FIFA<span class="text-green-400 ml-1">26</span>
+                    </h1>
+                    <p class="tech-font text-xs text-blue-400 tracking-widest uppercase -mt-1">Analytics Hub</p>
+                </div>
+            </div>
+
+            <!-- Global Search Bar -->
+            <div class="hidden md:flex items-center relative w-72">
+                <input type="text" placeholder="Search teams, players, stats..." class="w-full bg-[#1e293b] border border-slate-700 rounded-lg pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:border-green-400 transition-colors text-slate-200">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-xs"></i>
+            </div>
+
+            <!-- Main Menu Grid Toggle Button (Mobile) -->
+            <div class="md:hidden">
+                <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white focus:outline-none">
+                    <i id="menu-icon" class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Desktop Nav System -->
+            <nav class="hidden md:flex items-center space-x-1 text-sm tech-font font-bold tracking-wider uppercase">
+                <button onclick="showPage('home')" class="nav-btn px-3 py-2 text-green-400 border-b-2 border-green-400 transition-all">Home</button>
+                <button onclick="showPage('teams')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">Teams</button>
+                <button onclick="showPage('matches')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">Matches</button>
+                <button onclick="showPage('standings')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">Standings</button>
+                <button onclick="showPage('players')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">Player Stats</button>
+                <button onclick="showPage('predictions')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">AI Predictions</button>
+                <button onclick="showPage('dashboard')" class="nav-btn px-3 py-2 text-slate-400 hover:text-white border-b-2 border-transparent transition-all">Dashboard</button>
+                <button onclick="showPage('admin')" class="bg-blue-600/20 hover:bg-blue-600 border border-blue-500 text-blue-400 hover:text-white px-3 py-1.5 rounded-md ml-4 text-xs transition-all"><i class="fa-solid fa-sliders mr-1"></i> Admin</button>
+            </nav>
+        </div>
+
+        <!-- Mobile Dynamic Menu Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#0f172a] border-b border-slate-800 px-4 pt-2 pb-4 space-y-1 text-center tech-font font-bold tracking-wider uppercase">
+            <button onclick="showPage('home')" class="block w-full py-2 text-green-400">Home</button>
+            <button onclick="showPage('teams')" class="block w-full py-2 text-slate-400 hover:text-white">Teams</button>
+            <button onclick="showPage('matches')" class="block w-full py-2 text-slate-400 hover:text-white">Matches</button>
+            <button onclick="showPage('standings')" class="block w-full py-2 text-slate-400 hover:text-white">Standings</button>
+            <button onclick="showPage('players')" class="block w-full py-2 text-slate-400 hover:text-white">Player Stats</button>
+            <button onclick="showPage('predictions')" class="block w-full py-2 text-slate-400 hover:text-white">AI Predictions</button>
+            <button onclick="showPage('dashboard')" class="block w-full py-2 text-slate-400 hover:text-white">Dashboard</button>
+            <button onclick="showPage('admin')" class="block w-full py-2 text-blue-400"><i class="fa-solid fa-sliders mr-1"></i> Admin Console</button>
+        </div>
+    </header>
+
+    <!-- CONTENT APP BODY CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- PAGE 1: HOME PAGE -->
+        <section id="page-home" class="page-view space-y-8 animate-fadeIn">
+            <!-- HERO HUD SECTION -->
+            <div class="relative bg-gradient-to-r from-[#111827] via-[#1e293b] to-[#0f172a] rounded-2xl p-6 sm:p-10 border border-slate-800 overflow-hidden neon-border-blue">
+                <div class="absolute top-0 right-0 opacity-10 pointer-events-none transform translate-x-10 -translate-y-10">
+                    <i class="fa-solid fa-trophy text-[250px] text-blue-500"></i>
+                </div>
+                <div class="max-w-2xl space-y-4">
+                    <span class="bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-blue-500/30 tech-font">Live Data Core Integration Ready</span>
+                    <h2 class="neon-font text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">FIFA World Cup 2026<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">Analytics Hub</span></h2>
+                    <p class="text-slate-400 text-sm sm:text-base">The ultimate premium interactive sports telemetry platform tracking metrics across North America's historic tournament.</p>
+                </div>
+                
+                <!-- RUNNING HUD COUNTDOWN -->
+                <div class="mt-8 pt-6 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-xl tech-font">
+                    <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-center">
+                        <span id="cd-days" class="block text-2xl font-bold text-green-400 tracking-wider">00</span>
+                        <span class="text-xs text-slate-500 uppercase">Days</span>
+                    </div>
+                    <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-center">
+                        <span id="cd-hours" class="block text-2xl font-bold text-white tracking-wider">00</span>
+                        <span class="text-xs text-slate-500 uppercase">Hours</span>
+                    </div>
+                    <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-center">
+                        <span id="cd-mins" class="block text-2xl font-bold text-white tracking-wider">00</span>
+                        <span class="text-xs text-slate-500 uppercase">Minutes</span>
+                    </div>
+                    <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-center">
+                        <span id="cd-secs" class="block text-2xl font-bold text-blue-400 tracking-wider">00</span>
+                        <span class="text-xs text-slate-500 uppercase">Seconds</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEATURED ANALYTICS INSIGHT TILES -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-[#0f172a] p-5 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider tech-font font-bold">Top Predicted Champion</p>
+                        <h4 class="text-xl font-bold mt-1 text-white">France</h4>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center border border-blue-500/20 text-blue-400 font-bold">84%</div>
+                </div>
+                <div class="bg-[#0f172a] p-5 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider tech-font font-bold">Projected Avg Goals / Match</p>
+                        <h4 class="text-xl font-bold mt-1 text-white">3.12</h4>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center border border-green-500/20 text-green-400"><i class="fa-solid fa-gavel"></i></div>
+                </div>
+                <div class="bg-[#0f172a] p-5 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider tech-font font-bold">Golden Boot Favorite</p>
+                        <h4 class="text-xl font-bold mt-1 text-white">K. Mbappé</h4>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-yellow-500/10 flex items-center justify-center border border-yellow-500/20 text-yellow-500"><i class="fa-solid fa-award"></i></div>
+                </div>
+            </div>
+
+            <!-- RECENT MATCH HUB / QUICK DASHBOARD OVERVIEW -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-[#0f172a] p-6 rounded-xl border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="tech-font font-bold tracking-wider text-white uppercase flex items-center"><i class="fa-solid fa-satellite-dish text-green-400 mr-2 animate-pulse"></i> Featured Simulation Matches</h3>
+                        <button onclick="showPage('matches')" class="text-xs text-blue-400 hover:underline">View All Schedule</button>
+                    </div>
+                    <div class="space-y-3">
+                        <!-- Match Record Row Component -->
+                        <div class="bg-[#1e293b]/40 hover:bg-[#1e293b]/80 border border-slate-800 hover:border-slate-700 transition-all p-4 rounded-xl flex items-center justify-between cursor-pointer">
+                            <span class="text-xs text-slate-500 tech-font">GROUP A &bull; Dallas Stadium</span>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center space-x-2 w-24 justify-end"><span class="text-sm font-semibold text-white">USA</span><span class="text-xs">🇺🇸</span></div>
+                                <div class="bg-[#0b0f19] px-3 py-1 rounded text-xs font-mono font-bold text-green-400 border border-slate-800">VS</div>
+                                <div class="flex items-center space-x-2 w-24"><span class="text-xs">🌍</span><span class="text-sm font-semibold text-white">Nigeria</span></div>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2 py-1 rounded">11 JUN</span>
+                        </div>
+                        <div class="bg-[#1e293b]/40 hover:bg-[#1e293b]/80 border border-slate-800 hover:border-slate-700 transition-all p-4 rounded-xl flex items-center justify-between cursor-pointer">
+                            <span class="text-xs text-slate-500 tech-font">GROUP B &bull; Vancouver Arena</span>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center space-x-2 w-24 justify-end"><span class="text-sm font-semibold text-white">Canada</span><span class="text-xs">🇨🇦</span></div>
+                                <div class="bg-[#0b0f19] px-3 py-1 rounded text-xs font-mono font-bold text-green-400 border border-slate-800">VS</div>
+                                <div class="flex items-center space-x-2 w-24"><span class="text-xs">🇪🇸</span><span class="text-sm font-semibold text-white">Spain</span></div>
+                            </div>
+                            <span class="text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-1 rounded font-bold animate-pulse">LIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB CORNER: HOT NEWS FEED -->
+                <div class="bg-[#0f172a] p-6 rounded-xl border border-slate-800 space-y-4">
+                    <h3 class="tech-font font-bold tracking-wider text-white uppercase border-b border-slate-800 pb-3"><i class="fa-solid fa-newspaper text-blue-400 mr-2"></i> Media Intelligence</h3>
+                    <div class="space-y-4">
+                        <div class="group cursor-pointer">
+                            <span class="text-[10px] uppercase font-bold text-blue-400 tracking-wider tech-font">Tactical Analysis</span>
+                            <h5 class="text-sm font-semibold text-white group-hover:text-green-400 transition-colors mt-0.5">How extended squads of 26 transform high-altitude pacing tactics.</h5>
+                            <p class="text-xs text-slate-500 mt-1">2 hours ago &bull; Analytics Desk</p>
+                        </div>
+                        <div class="group cursor-pointer border-t border-slate-800/60 pt-3">
+                            <span class="text-[10px] uppercase font-bold text-purple-400 tracking-wider tech-font">Infrastructure Update</span>
+                            <h5 class="text-sm font-semibold text-white group-hover:text-green-400 transition-colors mt-0.5">MetLife Stadium installs cutting edge hybrid telemetry pitch tracking layouts.</h5>
+                            <p class="text-xs text-slate-500 mt-1">1 day ago &bull; Logistics Team</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: TEAMS PAGE -->
+        <section id="page-teams" class="page-view space-y-6 hidden animate-fadeIn">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="neon-font text-2xl font-bold text-white uppercase tracking-wider">Participating Federations</h2>
+                    <p class="text-sm text-slate-400">Deep structural metrics of qualified international entities.</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="text" placeholder="Filter by country..." class="bg-[#0f172a] border border-slate-800 rounded-lg px-4 py-2 text-xs focus:outline-none focus:border-green-400 w-48">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Team Dashboard Card -->
+                <div class="bg-[#0f172a] rounded-xl border border-slate-800 overflow-hidden hover:border-slate-700 transition-all">
+                    <div class="p-5 flex items-center justify-between bg-[#1e293b]/30 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🇺🇸</span>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">United States</h4>
+                                <span class="text-[10px] font-mono uppercase text-slate-500">CONCACAF &bull; Host</span>
+                            </div>
+                        </div>
+                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded font-bold border border-blue-500/20">FIFA #11</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-4 text-center tech-font text-xs">
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Formation</span><span class="text-white font-bold">4-3-3 Attacking</span></div>
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Squad Avg Age</span><span class="text-white font-bold">24.8 Yrs</span></div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-shield-halved text-green-400 mr-1.5 w-4"></i> Tactical Strength:</span><span class="text-white font-semibold">High-Press Transition</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-triangle-exclamation text-red-400 mr-1.5 w-4"></i> Core Weakness:</span><span class="text-white font-semibold">Low-Block Vulnerability</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#0f172a] rounded-xl border border-slate-800 overflow-hidden hover:border-slate-700 transition-all">
+                    <div class="p-5 flex items-center justify-between bg-[#1e293b]/30 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🇫🇷</span>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">France</h4>
+                                <span class="text-[10px] font-mono uppercase text-slate-500">UEFA &bull; Contender</span>
+                            </div>
+                        </div>
+                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded font-bold border border-blue-500/20">FIFA #2</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-4 text-center tech-font text-xs">
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Formation</span><span class="text-white font-bold">4-2-3-1 Fluid</span></div>
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Squad Avg Age</span><span class="text-white font-bold">26.2 Yrs</span></div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-shield-halved text-green-400 mr-1.5 w-4"></i> Tactical Strength:</span><span class="text-white font-semibold">Counter-Attack Velocity</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-triangle-exclamation text-red-400 mr-1.5 w-4"></i> Core Weakness:</span><span class="text-white font-semibold">Midfield Over-reliance</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#0f172a] rounded-xl border border-slate-800 overflow-hidden hover:border-slate-700 transition-all">
+                    <div class="p-5 flex items-center justify-between bg-[#1e293b]/30 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🇦🇷</span>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">Argentina</h4>
+                                <span class="text-[10px] font-mono uppercase text-slate-500">CONMEBOL &bull; Defending</span>
+                            </div>
+                        </div>
+                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded font-bold border border-blue-500/20">FIFA #1</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-4 text-center tech-font text-xs">
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Formation</span><span class="text-white font-bold">4-3-3 Possession</span></div>
+                            <div class="bg-[#0b0f19] p-2 rounded border border-slate-800"><span class="text-slate-500 block uppercase">Squad Avg Age</span><span class="text-white font-bold">28.1 Yrs</span></div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-shield-halved text-green-400 mr-1.5 w-4"></i> Tactical Strength:</span><span class="text-white font-semibold">Technical Retainment</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400"><i class="fa-solid fa-triangle-exclamation text-red-400 mr-1.5 w-4"></i> Core Weakness:</span><span class="text-white font-semibold">Defensive Fullback Age</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: MATCHES PAGE -->
+        <section id="page-matches" class="page-view space-y-6 hidden animate-fadeIn">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0f172a] p-4 rounded-xl border border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button class="bg-green-500 text-slate-900 text-xs font-bold font-mono px-3 py-1.5 rounded-md">All Fixtures</button>
+                    <button class="bg-[#1e293b] hover:bg-slate-700 text-slate-300 text-xs font-mono px-3 py-1.5 rounded-md">Group Phase</button>
+                    <button class="bg-[#1e293b] hover:bg-slate-700 text-slate-300 text-xs font-mono px-3 py-1.5 rounded-md">Knockout Stage</button>
+                </div>
+                <select class="bg-[#1e293b] border border-slate-700 rounded-lg text-xs p-2 text-slate-200 outline-none">
+                    <option>All Pools / Groups</option>
+                    <option>Group A</option>
+                    <option>Group B</option>
+                </select>
+            </div>
+
+            <!-- Match Calendar Feed Stack -->
+            <div id="matches-container" class="space-y-4">
+                <!-- Single Match Row Entry Blueprint -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition-all flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <span class="text-xs font-bold text-blue-400 tracking-wider tech-font block uppercase">MATCH ID #01 &bull; GROUP A</span>
+                        <span class="text-xs text-slate-500"><i class="fa-regular fa-calendar-days mr-1"></i> June 11, 2026 &bull; 17:00 Local</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-center space-x-6 w-full sm:w-auto">
+                        <div class="flex items-center space-x-3 text-right w-32 justify-end">
+                            <span class="text-sm font-bold text-white">United States</span>
+                            <span class="text-xl">🇺🇸</span>
+                        </div>
+                        <div class="bg-[#0b0f19] px-4 py-2 border border-slate-800 rounded-lg text-center min-w-16">
+                            <span class="font-mono font-bold text-sm tracking-widest text-green-400">0 - 0</span>
+                            <p class="text-[9px] text-slate-500 uppercase mt-0.5">Sched</p>
+                        </div>
+                        <div class="flex items-center space-x-3 text-left w-32">
+                            <span class="text-xl">🇲🇽</span>
+                            <span class="text-sm font-bold text-white">Mexico</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center sm:text-right">
+                        <span class="text-xs text-slate-400 block font-mono"><i class="fa-solid fa-location-dot text-slate-500 mr-1"></i> Azteca, CDMX</span>
+                        <button class="mt-1.5 text-[11px] bg-blue-500/10 hover:bg-blue-500 text-blue-400 hover:text-white font-mono px-2.5 py-1 rounded transition-colors">Analytical Preview</button>
+                    </div>
+                </div>
+
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition-all flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <span class="text-xs font-bold text-blue-400 tracking-wider tech-font block uppercase">MATCH ID #02 &bull; GROUP B</span>
+                        <span class="text-xs text-slate-500"><i class="fa-regular fa-calendar-days mr-1"></i> June 12, 2026 &bull; 20:00 Local</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-center space-x-6 w-full sm:w-auto">
+                        <div class="flex items-center space-x-3 text-right w-32 justify-end">
+                            <span class="text-sm font-bold text-white">Canada</span>
+                            <span class="text-xl">🇨🇦</span>
+                        </div>
+                        <div class="bg-[#0b0f19] px-4 py-2 border border-slate-800 rounded-lg text-center min-w-16">
+                            <span class="font-mono font-bold text-sm tracking-widest text-green-400">0 - 0</span>
+                            <p class="text-[9px] text-slate-500 uppercase mt-0.5">Sched</p>
+                        </div>
+                        <div class="flex items-center space-x-3 text-left w-32">
+                            <span class="text-xl">🇩🇪</span>
+                            <span class="text-sm font-bold text-white">Germany</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center sm:text-right">
+                        <span class="text-xs text-slate-400 block font-mono"><i class="fa-solid fa-location-dot text-slate-500 mr-1"></i> BC Place, Van</span>
+                        <button class="mt-1.5 text-[11px] bg-blue-500/10 hover:bg-blue-500 text-blue-400 hover:text-white font-mono px-2.5 py-1 rounded transition-colors">Analytical Preview</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: STANDINGS PAGE -->
+        <section id="page-standings" class="page-view space-y-8 hidden animate-fadeIn">
+            <div>
+                <h2 class="neon-font text-2xl font-bold text-white uppercase tracking-wider">Tournament Matrix Standings</h2>
+                <p class="text-sm text-slate-400">Real-time point accumulation metrics for individual pools.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Group Container Element -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="bg-[#1e293b]/40 border-b border-slate-800 px-5 py-3.5 flex items-center justify-between">
+                        <h4 class="tech-font font-bold tracking-wider text-green-400 uppercase">Group A</h4>
+                        <span class="text-[10px] text-slate-500 font-mono">Top 2 Qualify</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead>
+                                <tr class="bg-[#0b0f19]/50 text-slate-400 border-b border-slate-800/60 uppercase text-[10px]">
+                                    <th class="p-4">Squad</th>
+                                    <th class="p-4 text-center">P</th>
+                                    <th class="p-4 text-center">W</th>
+                                    <th class="p-4 text-center">D</th>
+                                    <th class="p-4 text-center">L</th>
+                                    <th class="p-4 text-center">GD</th>
+                                    <th class="p-4 text-center text-green-400">PTS</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/40 text-slate-300">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🇺🇸</span> <span>USA</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🇲🇽</span> <span>Mexico</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🌍</span> <span>Nigeria</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Group B -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="bg-[#1e293b]/40 border-b border-slate-800 px-5 py-3.5 flex items-center justify-between">
+                        <h4 class="tech-font font-bold tracking-wider text-green-400 uppercase">Group B</h4>
+                        <span class="text-[10px] text-slate-500 font-mono">Top 2 Qualify</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead>
+                                <tr class="bg-[#0b0f19]/50 text-slate-400 border-b border-slate-800/60 uppercase text-[10px]">
+                                    <th class="p-4">Squad</th>
+                                    <th class="p-4 text-center">P</th>
+                                    <th class="p-4 text-center">W</th>
+                                    <th class="p-4 text-center">D</th>
+                                    <th class="p-4 text-center">L</th>
+                                    <th class="p-4 text-center">GD</th>
+                                    <th class="p-4 text-center text-green-400">PTS</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/40 text-slate-300">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🇨🇦</span> <span>Canada</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🇩🇪</span> <span>Germany</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-4 font-sans font-semibold text-white flex items-center space-x-2"><span>🇪🇸</span> <span>Spain</span></td>
+                                    <td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td><td class="p-4 text-center">0</td>
+                                    <td class="p-4 text-center font-bold text-green-400">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: PLAYER STATS -->
+        <section id="page-players" class="page-view space-y-8 hidden animate-fadeIn">
+            <div>
+                <h2 class="neon-font text-2xl font-bold text-white uppercase tracking-wider">Performance Rosters</h2>
+                <p class="text-sm text-slate-400">Individual performance metrics tracking elite players.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Top Scorers Table -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-5">
+                    <h3 class="tech-font text-sm font-bold tracking-widest text-white uppercase border-b border-slate-800 pb-3 mb-4"><i class="fa-solid fa-fire text-orange-500 mr-2"></i> Golden Boot Race Prediction</h3>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="flex items-center justify-between p-2.5 bg-[#0b0f19] rounded border border-slate-800/60">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-slate-500">01</span>
+                                <span class="font-sans font-semibold text-white">Kylian Mbappé</span>
+                                <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">FRA</span>
+                            </div>
+                            <span class="text-green-400 font-bold">7 Projected</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 bg-[#0b0f19] rounded border border-slate-800/60">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-slate-500">02</span>
+                                <span class="font-sans font-semibold text-white">Erling Haaland</span>
+                                <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">NOR</span>
+                            </div>
+                            <span class="text-green-400 font-bold">6 Projected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goalkeeping metrics -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-5">
+                    <h3 class="tech-font text-sm font-bold tracking-widest text-white uppercase border-b border-slate-800 pb-3 mb-4"><i class="fa-solid fa-hands-gloves text-blue-500 mr-2"></i> Clean Sheet Probability</h3>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="flex items-center justify-between p-2.5 bg-[#0b0f19] rounded border border-slate-800/60">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-slate-500">01</span>
+                                <span class="font-sans font-semibold text-white">Alisson Becker</span>
+                                <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">BRA</span>
+                            </div>
+                            <span class="text-blue-400 font-bold">65% Prob</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 bg-[#0b0f19] rounded border border-slate-800/60">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-slate-500">02</span>
+                                <span class="font-sans font-semibold text-white">Thibaut Courtois</span>
+                                <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">BEL</span>
+                            </div>
+                            <span class="text-blue-400 font-bold">58% Prob</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: PREDICTIONS PAGE -->
+        <section id="page-predictions" class="page-view space-y-6 hidden animate-fadeIn">
+            <div>
+                <h2 class="neon-font text-2xl font-bold text-white uppercase tracking-wider">AI Predictive Engineering</h2>
+                <p class="text-sm text-slate-400">Machine learning neural net simulations predicting match distributions.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Win Probability Hub Element -->
+                <div class="bg-[#0f172a] border border-slate-800 p-5 rounded-xl md:col-span-2 space-y-4">
+                    <h3 class="tech-font font-bold text-white uppercase text-sm border-b border-slate-800 pb-2">Match Simulation Distribution: USA vs Mexico</h3>
+                    <div class="h-64 relative">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Simulation Info Panel -->
+                <div class="bg-[#0f172a] border border-slate-800 p-5 rounded-xl space-y-4">
+                    <h3 class="tech-font font-bold text-white uppercase text-sm border-b border-slate-800 pb-2">Model Variables</h3>
+                    <div class="space-y-3 text-xs">
+                        <p class="text-slate-400">Simulations are updated dynamically relative to historical roster metrics, travel logs, altitude indices, and form profiles.</p>
+                        <div class="p-3 bg-[#0b0f19] rounded border border-slate-800">
+                            <span class="text-slate-400 block font-mono text-[11px] uppercase">Calculated Iterations</span>
+                            <span class="text-lg font-bold text-green-400 font-mono">1,000,000 / Match</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: ANALYTICS DASHBOARD -->
+        <section id="page-dashboard" class="page-view space-y-6 hidden animate-fadeIn">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-[#0f172a] border border-slate-800 p-5 rounded-xl">
+                    <h3 class="tech-font font-bold text-white uppercase text-sm mb-4">Offensive Strategy Matrix</h3>
+                    <div class="h-64">
+                        <canvas id="analyticsChart1"></canvas>
+                    </div>
+                </div>
+                <div class="bg-[#0f172a] border border-slate-800 p-5 rounded-xl">
+                    <h3 class="tech-font font-bold text-white uppercase text-sm mb-4">Federation Direct Play Tendency</h3>
+                    <div class="h-64">
+                        <canvas id="analyticsChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 8: ADMIN CONTROL LAYER -->
+        <section id="page-admin" class="page-view space-y-6 hidden animate-fadeIn">
+            <div class="bg-blue-900/10 border border-blue-500/30 p-5 rounded-xl">
+                <h2 class="neon-font text-lg font-bold text-blue-400 uppercase tracking-wider"><i class="fa-solid fa-sliders mr-2"></i> Core Telemetry Console</h2>
+                <p class="text-xs text-slate-400 mt-1">Simulate live ingestion updates to database frameworks here.</p>
+            </div>
+
+            <div class="bg-[#0f172a] border border-slate-800 p-6 rounded-xl max-w-xl space-y-4">
+                <h4 class="tech-font text-sm font-bold text-white uppercase">Ingest/Inject Custom Match Row</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-400 text-xs mb-1">Home Association</label>
+                        <input id="admin-home" type="text" placeholder="e.g. Brazil" class="w-full bg-[#1e293b] border border-slate-700 rounded p-2 text-xs text-slate-200 outline-none focus:border-green-400">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 text-xs mb-1">Away Association</label>
+                        <input id="admin-away" type="text" placeholder="e.g. England" class="w-full bg-[#1e293b] border border-slate-700 rounded p-2 text-xs text-slate-200 outline-none focus:border-green-400">
+                    </div>
+                </div>
+                <button onclick="injectMatch()" class="w-full bg-green-500 hover:bg-green-600 text-slate-900 font-bold tech-font text-xs uppercase tracking-wider py-2.5 rounded transition-all">Publish Live To Feed Row</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- HUB OPERATING FOOTER LAYER -->
+    <footer class="bg-[#0f172a] border-t border-slate-800 text-slate-500 text-xs py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-circle-nodes text-green-500 animate-pulse"></i>
+                <span class="tech-font uppercase tracking-wider font-bold text-slate-400">Operator Hub Ecosystem</span>
+            </div>
+            <p class="font-mono text-[11px]">&copy; 2026 Engine Core. Managed & Designed by <span class="text-slate-300 font-bold">Prasun</span></p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SPA & DATA INGESTION ENGINE ARCHITECTURE -->
+    <script>
+        // Fake Loading Shield Dismissal Routine
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.classList.add('opacity-0', 'pointer-events-none');
+            }, 1000);
+            initCharts();
+            initCountdown();
+        });
+
+        // SPA Navigation Routing Mechanism
+        function showPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            
+            // Adjust Active Class States inside Desktop Navigation UI
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-green-400', 'border-green-400');
+                btn.classList.add('text-slate-400', 'border-transparent');
+            });
+
+            // Close Mobile Layout automatically if active
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Live Administrative Ingestion Demonstration Function
+        function injectMatch() {
+            const home = document.getElementById('admin-home').value || 'Unknown';
+            const away = document.getElementById('admin-away').value || 'Unknown';
+            
+            const container = document.getElementById('matches-container');
+            const newRow = document.createElement('div');
+            newRow.className = "bg-[#0f172a] border border-blue-500/40 rounded-xl p-5 hover:border-blue-400 transition-all flex flex-col sm:flex-row items-center justify-between gap-4 neon-border-blue animate-pulse";
+            newRow.innerHTML = `
+                <div class="text-center sm:text-left">
+                    <span class="text-xs font-bold text-blue-400 tracking-wider tech-font block uppercase">MATCH ID #INJECTED &bull; LIVE STREAM</span>
+                    <span class="text-xs text-slate-500"><i class="fa-regular fa-calendar-days mr-1"></i> Custom Mock Update</span>
+                </div>
+                <div class="flex items-center justify-center space-x-6 w-full sm:w-auto">
+                    <div class="flex items-center space-x-3 text-right w-32 justify-end"><span class="text-sm font-bold text-white">${home}</span></div>
+                    <div class="bg-[#0b0f19] px-4 py-2 border border-slate-800 rounded-lg text-center"><span class="font-mono font-bold text-sm tracking-widest text-green-400">0 - 0</span></div>
+                    <div class="flex items-center space-x-3 text-left w-32"><span class="text-sm font-bold text-white">${away}</span></div>
+                </div>
+                <div class="text-center sm:text-right"><span class="text-xs text-slate-400 block font-mono">Admin Virtual Stadium</span></div>
+            `;
+            container.prepend(newRow);
+            showPage('matches');
+            alert('Live Feed Simulation Success!');
+        }
+
+        // Dynamic Countdown Clock Formula
+        function initCountdown() {
+            const target = new Date("June 11, 2026 18:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const diff = target - now;
+                if(diff < 0) return;
+                
+                document.getElementById('cd-days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById('cd-hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById('cd-mins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById('cd-secs').innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        // Analytical Engine Chart Initialization Matrix
+        function initCharts() {
+            // Chart 1: Win Probability distributions
+            new Chart(document.getElementById('predictionChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['USA Win', 'Draw Probability', 'Mexico Win'],
+                    datasets: [{
+                        data: [45, 28, 27],
+                        backgroundColor: ['rgba(34, 197, 94, 0.6)', 'rgba(148, 163, 184, 0.4)', 'rgba(59, 130, 246, 0.6)'],
+                        borderColor: ['#22c55e', '#94a3b8', '#3bf5f6'],
+                        borderWidth: 1
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            // Chart 2: Offensive Matrix radar
+            new Chart(document.getElementById('analyticsChart1'), {
+                type: 'radar',
+                data: {
+                    labels: ['Possession', 'Counter Speed', 'Set Pieces', 'Pressing', 'Aerial Efficiency'],
+                    datasets: [{
+                        label: 'France',
+                        data: [85, 95, 70, 80, 75],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)'
+                    }, {
+                        label: 'Argentina',
+                        data: [95, 75, 85, 88, 65],
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Chart 3: Direct Play Tendency Line Charts
+            new Chart(document.getElementById('analyticsChart2'), {
+                type: 'line',
+                data: {
+                    labels: ['Matches 1', 'Matches 2', 'Matches 3', 'Matches 4'],
+                    datasets: [{
+                        label: 'Direct Vertical Attack Index',
+                        data: [65, 78, 72, 89],
+                        borderColor: '#22c55e',
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>
